@@ -1,6 +1,7 @@
     package com.Url_Shortner.SnapURL.Controller;
     
     
+    import com.Url_Shortner.SnapURL.DTO.RegisterRequest;
     import com.Url_Shortner.SnapURL.DTO.UserResponse;
     import com.Url_Shortner.SnapURL.Entity.User;
     import com.Url_Shortner.SnapURL.Service.JWTService;
@@ -17,6 +18,7 @@
     import org.springframework.web.bind.annotation.RestController;
     import org.springframework.security.authentication.BadCredentialsException;
     import org.springframework.security.core.userdetails.UsernameNotFoundException;
+    import org.springframework.web.bind.annotation.RequestBody;
     
     import java.util.HashMap;
     import java.util.Map;
@@ -60,5 +62,37 @@
         @GetMapping("/test")
         public String test(){
             return "Hello EveryOne";
+        }
+
+
+        @PostMapping("/register")
+        public ResponseEntity<?> register(
+                @RequestBody RegisterRequest request) {
+
+            try {
+
+                UserResponse user = userService.registerUser(request);
+
+                Map<String, Object> response = new HashMap<>();
+
+                response.put("message", "Registration successful");
+                response.put("user", user);
+
+                return ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body(response);
+
+            } catch (IllegalStateException e) {
+
+                return ResponseEntity
+                        .status(HttpStatus.CONFLICT)
+                        .body(Map.of("message", e.getMessage()));
+
+            } catch (IllegalArgumentException e) {
+
+                return ResponseEntity
+                        .badRequest()
+                        .body(Map.of("message", e.getMessage()));
+            }
         }
     }

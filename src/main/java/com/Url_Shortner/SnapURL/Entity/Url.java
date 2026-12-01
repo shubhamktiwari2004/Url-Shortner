@@ -15,6 +15,7 @@ public class Url {
 
     private String email;
 
+    @Column(columnDefinition = "TEXT")
     private String originalUrl;
 
     private String shortCode;

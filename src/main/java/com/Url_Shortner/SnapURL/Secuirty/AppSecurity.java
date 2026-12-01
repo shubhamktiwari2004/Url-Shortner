@@ -38,7 +38,12 @@ public class AppSecurity {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf-> csrf.disable())
                 .authorizeHttpRequests(auth->auth
-                        .requestMatchers("/login" , "/api/v1/urls" , "/{shortCode}").permitAll()
+                        .requestMatchers(
+                                "/login",
+                                "/register",
+                                "/api/v1/urls",
+                                "/{shortCode}"
+                        ).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter , UsernamePasswordAuthenticationFilter.class);
 

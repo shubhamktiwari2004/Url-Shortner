@@ -9,7 +9,7 @@ import com.Url_Shortner.SnapURL.Repository.UrlRepository;
 import com.Url_Shortner.SnapURL.Util.Base62Encoder;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
-
+import com.Url_Shortner.SnapURL.DTO.DashboardStatsResponse;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -78,5 +78,14 @@ public class UrlService {
                         appConfig.getBaseUrl() + "/" + url.getShortCode()
                 ))
                 .toList();
+    }
+
+
+    public DashboardStatsResponse getDashboardStats(String email) {
+
+        Long totalLinks = urlRepository.countUserUrls(email);
+        Long totalClicks = urlRepository.getTotalClicksByUser(email);
+
+        return new DashboardStatsResponse(totalLinks, totalClicks);
     }
 }

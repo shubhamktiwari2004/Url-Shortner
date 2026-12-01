@@ -1,5 +1,6 @@
 package com.Url_Shortner.SnapURL.Service;
 
+import com.Url_Shortner.SnapURL.DTO.RegisterRequest;
 import com.Url_Shortner.SnapURL.DTO.UserResponse;
 import com.Url_Shortner.SnapURL.Entity.User;
 import com.Url_Shortner.SnapURL.Repository.UserRepository;
@@ -69,5 +70,40 @@ public class UserService implements UserDetailsService {
             return jwtService.generateToken(user.getEmail());
         }
         return "Fail";
+    }
+
+    public UserResponse registerUser(RegisterRequest request) {
+
+        String name = request.getName().trim();
+        String email = request.getEmail().trim().toLowerCase();
+        String password = request.getPassword();
+
+        if (name.isEmpty() || email.isEmpty() || password == null || password.isBlank()) {
+            throw new IllegalArgumentException("All fields are required");
+        }
+
+        if (password.length() < 8) {
+            throw new IllegalArgumentException(
+                    "Password must contain at least 8 characters"
+            );
+        }
+
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalStateException("Email is already registered");
+        }
+
+        User user = new User();
+
+        user.setName(name);
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(password));
+
+        User savedUser = userRepository.save(user);
+
+        return new UserResponse(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail()
+        );
     }
 }
