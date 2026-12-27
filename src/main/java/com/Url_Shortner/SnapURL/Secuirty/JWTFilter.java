@@ -27,6 +27,12 @@ public class JWTFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+
+        // Skip JWT validation for CORS preflight requests from the frontend.
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         String authHeader = request.getHeader("Authorization");
         String token = null;
         String email = null;
@@ -39,7 +45,6 @@ public class JWTFilter extends OncePerRequestFilter {
         if(email != null && SecurityContextHolder.getContext().getAuthentication() == null ){
             UserDetails userDetails = userService.loadUserByUsername(email);
             if(jwtService.validateToken(token , userDetails)){
-                System.out.println("in jwtfilter");
                 UsernamePasswordAuthenticationToken authToken =  new UsernamePasswordAuthenticationToken(userDetails , null , userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
