@@ -70,7 +70,11 @@ public class AppSecurity {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+                List.of(
+                    "http://localhost:5173",
+                    "https://snapurl-frontend.amplify.app"
+
+                       )
         );
 
         configuration.setAllowedMethods(
